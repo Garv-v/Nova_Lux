@@ -22,8 +22,8 @@ namespace NovaLux
         Transform _actions;
         TMP_Text _conversation;
         bool _bedOpen;
-        static readonly Slot[] NeighborHours = { Slot.Morning, Slot.Noon, Slot.Evening };
-        static readonly string[] SlotNames = { "아침", "점심", "저녁", "새벽" };
+        HeroineId? _talkChoice;
+
 
         public Door Door => _door;
 
@@ -96,11 +96,25 @@ namespace NovaLux
                 UiKit.Place(_conversation.rectTransform, new Vector2(0, -145), new Vector2(690, 44));
                 for (var id = HeroineId.Childhood; id <= HeroineId.Fourth; id++)
                     AddHeroine(game, id);
+
+                if (_talkChoice is HeroineId choice && game.CanTalk(choice))
+                {
+                    AddAction("ConfirmTalk", "action.confirmTalk", -90, -150, true, () =>
+                    {
+                        _talkChoice = null;
+                        Execute(g => g.Talk(choice));
+                    });
+                    AddAction("CancelTalk", "action.cancelTalk", 90, -150, true, () =>
+                    {
+                        _talkChoice = null;
+                        RefreshActions();
+                    });
+                }
             }
             else if (_door.Id == "mine")
             {
-                AddAction("Rest", "쉬기", -180, 85, game.CanRest, () => Execute(g => g.Rest()));
-                AddAction("Bed", "침대", 0, 85, true, () =>
+                AddAction("Rest", "action.rest", -180, 85, game.CanRest, () => Execute(g => g.Rest()));
+                AddAction("Bed", "action.bed", 0, 85, true, () =>
                 {
                     _bedOpen = !_bedOpen;
                     RefreshActions();
@@ -111,14 +125,16 @@ namespace NovaLux
                     {
                         if (!game.CanSkipTo(slot)) continue;
                         var target = slot;
-                        AddAction("Skip" + target, SlotNames[(int)target], ((int)target - 2) * 175, 15,
+                        AddAction("Skip" + target, "action.slot." + target.ToString().ToLowerInvariant(), ((int)target - 2) * 175, 15,
                             true, () => { _bedOpen = false; Execute(g => g.SkipTo(target)); });
                     }
-                    AddAction("Sleep", "자기", 0, -55, game.CanSleep, Sleep);
+                    AddAction("Sleep", "action.sleep", 0, -55, game.CanSleep, Sleep);
                     if (!game.CanSleep)
                     {
-                        var reason = UiKit.NewLabel(_actions, "SleepBlocked", "대기 중인 장면을 먼저 확인하세요.", 24,
+                        var reason = UiKit.NewLabel(_actions, "SleepBlocked", "", 24,
                             TextAlignmentOptions.Center);
+                        reason.GetComponent<LocText>().Key = "action.sleepBlocked";
+                        reason.GetComponent<LocText>().Key = "action.sleepBlocked";
                         UiKit.Place(reason.rectTransform, new Vector2(0, -110), new Vector2(600, 44));
                     }
                 }
@@ -127,35 +143,44 @@ namespace NovaLux
 
         void AddHeroine(Game game, HeroineId id)
         {
-            var names = new[] { "소꿉친구", "선배", "후배", "갸루" };
-            var name = names[(int)id];
+            var name = "heroine." + id.ToString().ToLowerInvariant() + ".name";
             var heroine = game.State.heroines[(int)id];
             var y = 135 - (int)id * 76;
-            if (NeighborHours.Contains(game.CurrentSlot))
+            if (NeighborTimetable.IsPresent(game.CurrentSlot))
             {
-                AddAction("Heroine" + id, name, -350, y, true, () => _conversation.text = name + "와 가볍게 인사를 나눴다.");
-                AddAction("Talk" + id, "대화", -175, y, game.CanTalk(id), () => Execute(g => g.Talk(id)));
-                AddAction("Gift" + id, "선물", 0, y, game.CanGift(id), () => Execute(g => g.Gift(id)));
+                AddAction("Heroine" + id, name, -350, y, true, () =>
+                {
+                    var dialogue = _conversation.GetComponent<LocText>();
+                    dialogue.Args = () => new object[] { Loc.Get(name) };
+                    dialogue.Key = "action.greeting";
+                });
+                AddAction("Talk" + id, "action.talk", -175, y, game.CanTalk(id), () =>
+                {
+                    _talkChoice = id;
+                    RefreshActions();
+                });
+                AddAction("Gift" + id, "action.gift", 0, y, game.CanGift(id), () => Execute(g => g.Gift(id)));
                 if (heroine.lover)
-                    AddAction("Promise" + id, "약속", 175, y, game.CanPromise(id), () => Execute(g => g.Promise(id)));
+                    AddAction("Promise" + id, "action.promise", 175, y, game.CanPromise(id), () => Execute(g => g.Promise(id)));
             }
 
             if (heroine.pendingAffectionBand != 0)
-                AddAction("Cutscene" + id, "컷신 보기", 350, y, true,
+                AddAction("Cutscene" + id, "action.cutscene", 350, y, true,
                     () => Execute(g => g.StartCutscene(id, heroine.pendingAffectionBand)));
             else if (!game.State.heroines.Any(h => h.pendingAffectionBand != 0))
             {
                 if (heroine.releasedCorruptionBand != 0)
-                    AddAction("Corruption" + id, "컷신 보기", 350, y, true,
+                    AddAction("Corruption" + id, "action.cutscene", 350, y, true,
                         () => Execute(g => g.StartCorruptionCutscene(id, heroine.releasedCorruptionBand)));
                 else if (heroine.tiltPending)
-                    AddAction("Witness" + id, "목격 보기", 350, y, true, () => Execute(g => g.StartWitness(id)));
+                    AddAction("Witness" + id, "action.witness", 350, y, true, () => Execute(g => g.StartWitness(id)));
             }
         }
 
         void AddAction(string id, string label, float x, float y, bool available, Action action)
         {
-            var button = UiKit.NewChipButton(_actions, id, label, new Vector2(x, y), new Vector2(155, 52), 26, false);
+            var button = UiKit.NewChipButton(_actions, id, "", new Vector2(x, y), new Vector2(155, 52), 26, false);
+            button.GetComponentInChildren<LocText>().Key = label;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.interactable = available;
             var trigger = button.gameObject.AddComponent<EventTrigger>();

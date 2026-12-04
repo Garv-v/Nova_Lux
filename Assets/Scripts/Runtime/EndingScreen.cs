@@ -24,18 +24,12 @@ namespace NovaLux
 
         void Render()
         {
-            foreach (Transform child in transform)
-            {
-                child.gameObject.SetActive(false);
-                Destroy(child.gameObject);
-            }
-            UiKit.NewPanel(transform, "Background", Color.black);
-
             while (_index < _endings.Count && _chosen && IsChoice(_endings[_index])) _index++;
             if (_index == _endings.Count)
             {
-                AddLabel("엔딩");
-                AddButton("타이틀로", -110, () =>
+                ResetView();
+                AddLabel(Loc.Get("ending.title"));
+                AddButton(Loc.Get("pause.title"), -110, () =>
                 {
                     GameSession.Clear();
                     SceneManager.LoadScene(SceneNames.Title);
@@ -45,7 +39,8 @@ namespace NovaLux
 
             if (IsChoice(_endings[_index]))
             {
-                AddLabel("엔딩 선택");
+                ResetView();
+                AddLabel(Loc.Get("ending.choose"));
                 var choices = _endings.Where(IsChoice).ToArray();
                 for (int i = 0; i < choices.Length; i++)
                 {
@@ -64,28 +59,33 @@ namespace NovaLux
 
         void ShowEnding(Ending ending)
         {
+            ResetView();
+            AddLabel(Label(ending));
+            AddButton(Loc.Get("ending.continue"), -110, () => { _index++; Render(); });
+        }
+
+        void ResetView()
+        {
             foreach (Transform child in transform)
             {
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
             UiKit.NewPanel(transform, "Background", Color.black);
-            AddLabel(Label(ending));
-            AddButton("계속", -110, () => { _index++; Render(); });
         }
 
         static bool IsChoice(Ending ending) => ending.Kind == EndingKind.Heroine || ending.Kind == EndingKind.Harem;
 
-        static string Label(Ending ending) => ending.Kind switch
+        static string Label(Ending ending)
         {
-            EndingKind.Heroine => $"여주 엔딩 · {(int)ending.Heroine + 1}",
-            EndingKind.Ntr => $"NTR 엔딩 · {(int)ending.Heroine + 1}",
-            EndingKind.Harem => "하렘 엔딩",
-            EndingKind.Normal => "노멀 엔딩",
-            EndingKind.SuperBad => "슈퍼 배드 엔딩",
-            _ => "배드 엔딩"
-        };
-
+            var label = Loc.Get("ending." + ending.Kind.ToString().ToLowerInvariant());
+            if (ending.Kind is EndingKind.Heroine or EndingKind.Ntr)
+            {
+                var name = Loc.Get("heroine." + ending.Heroine.ToString().ToLowerInvariant() + ".name");
+                return string.Format(label, name);
+            }
+            return label;
+        }
         void AddLabel(string label)
         {
             var text = UiKit.NewLabel(transform, "EndingTitle", label, 54, TextAlignmentOptions.Center);

@@ -6,6 +6,7 @@ namespace NovaLux
 {
     public class DayHud : MonoBehaviour
     {
+        static readonly string[] Weekdays = { "mon", "tue", "wed", "thu", "fri", "sat", "sun" };
         LocText _date;
         GameObject _mustSleep;
         readonly Image[] _slots = new Image[4];
@@ -23,7 +24,7 @@ namespace NovaLux
             return string.Format(Loc.Get("hud.date"), DateArgs(day));
         }
 
-        static object[] DateArgs(int day) => new object[] { day, Loc.Get("hud.weekday." + ((day - 1) % 7)) };
+        static object[] DateArgs(int day) => new object[] { day, Loc.Get("weekday." + Weekdays[(day - 1) % Weekdays.Length]) };
 
         void Build()
         {
@@ -49,13 +50,11 @@ namespace NovaLux
         void OnEnable()
         {
             GameSession.Changed += Refresh;
-
         }
 
         void OnDisable()
         {
             GameSession.Changed -= Refresh;
-
         }
 
         void Refresh()

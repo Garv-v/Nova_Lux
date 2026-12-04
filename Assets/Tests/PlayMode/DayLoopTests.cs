@@ -31,7 +31,11 @@ namespace NovaLux.Tests
             Loc.Set(Language.Ko);
             yield return LoadHallway();
             yield return EnterRoom("neighbor");
-            for (var i = 0; i < 3; i++) yield return Click(FindButton("TalkChildhood"));
+            for (var i = 0; i < 3; i++)
+            {
+                yield return Click(FindButton("TalkChildhood"));
+                yield return Click(FindButton("ConfirmTalk"));
+            }
             Assert.AreEqual(3, UsedSlots());
             Assert.IsNull(GameObject.Find("TalkChildhood"));
 
