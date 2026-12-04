@@ -36,4 +36,18 @@ unity open .
 
 ## 미해결
 
+### 2026-12-04 — #39 EditMode 코어 검증
+
+- Unity 6000.6.2f1의 `-batchmode -nographics -runTests -testPlatform EditMode` 재실행 결과: **total=26, passed=26, failed=0, skipped=0**, 종료 코드 0. JsonUtility 왕복도 통과했다. 로컬 결과: `Logs/issue39-editmode-retry.xml`, 로그: `Logs/issue39-editmode-retry.log`.
+- 첫 실행은 라이선스 오류(종료 코드 198)였지만 사용자가 로그인한 뒤 해결됐다. Unity CLI는 설치되어 있지 않아 설치된 Unity 실행 파일로 배치 테스트를 실행했다.
+- **열린 에디터 검증 완료**: Unity 6000.6.2f1에서 `Window > General > Test Runner > EditMode > Run All`을 직접 실행했다. 전체 26개 중 통과 26, 실패 0, 미실행 0을 확인했다. 이번 EditMode 실행에서는 **0/0 증상이 재현되지 않았다**. 기존 PlayMode 증상까지 해결됐다는 뜻은 아니다.
+- 대체 검증: .NET 10에서 실제 Domain 코드와 `RelationsTests`를 컴파일하고 NUnit 단언을 직접 실행했다. **25개 통과, 0개 실패**. Unity 네이티브 런타임이 필요한 JsonUtility 왕복 테스트 1개는 제외했다. 이 결과는 Unity EditMode 실행 결과가 아니다.
+- #39의 가정: 배율은 `1 + lewdness / 100`, .5는 0에서 먼 쪽으로 반올림, 100 상한을 초과한 양은 연동 누적에서 제외한다. 아침 자격 스냅샷·도달 기록 갱신·하루 진행은 #40 범위다.
+
+배치 재실행 (프로젝트 루트, 에디터가 닫혀 있을 때):
+
+```powershell
+& 'C:/Program Files/Unity/Hub/Editor/6000.6.2f1/Editor/Unity.exe' -batchmode -nographics -projectPath "$PWD" -runTests -testPlatform EditMode -testResults "$PWD/Logs/issue39-editmode.xml" -logFile "$PWD/Logs/issue39-editmode.log"
+```
+
 열린 에디터의 Test Runner가 실행 시점에 목록을 비우는 원인. Test Framework 1.8.0과 Unity 6000.6 호환이 의심되나 확인하지 않았다(패키지 버전 변경 시험은 안 함).
