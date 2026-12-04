@@ -19,7 +19,7 @@ namespace NovaLux.Tests
             weeklyAllowance = 100
         };
 
-        static Game NewGame(Balance b = null)
+        internal static Game NewGame(Balance b = null)
         {
             b = b ?? FixedBalance();
             return new Game(Game.NewGame(b), b);

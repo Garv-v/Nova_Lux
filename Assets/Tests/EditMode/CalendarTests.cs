@@ -8,12 +8,6 @@ namespace NovaLux.Tests
     // 달력과 용돈 (기획서 14장)
     public class CalendarTests
     {
-        static Game NewGame()
-        {
-            var b = GameTests.FixedBalance();
-            return new Game(Game.NewGame(b), b);
-        }
-
         static void NextDay(Game g)
         {
             ScenarioTests.WatchAllPending(g);
@@ -23,7 +17,7 @@ namespace NovaLux.Tests
         [Test]
         public void FirstDayIsMondayAndWeekRepeatsEverySevenDays()
         {
-            var g = NewGame();
+            var g = GameTests.NewGame();
             var seen = new System.Collections.Generic.List<Weekday> { g.Today };
             while (g.State.day < 15)
             {
@@ -41,13 +35,13 @@ namespace NovaLux.Tests
         [Test]
         public void NewGameHasNoMoney()
         {
-            Assert.That(NewGame().State.money, Is.Zero);
+            Assert.That(GameTests.NewGame().State.money, Is.Zero);
         }
 
         [Test]
         public void AllowanceArrivesOnlyOnSundayMornings()
         {
-            var g = NewGame();
+            var g = GameTests.NewGame();
             while (g.State.day <= 30)
             {
                 int before = g.State.money;
@@ -60,10 +54,23 @@ namespace NovaLux.Tests
             Assert.That(g.State.money, Is.EqualTo(400)); // 30일 동안 정확히 4번
         }
 
+        // ADR-0008: 자동저장은 지급된 소지금을 본다.
+        [Test]
+        public void AllowanceIsPaidBeforeAutosave()
+        {
+            var g = GameTests.NewGame();
+            while (g.State.day < 6) NextDay(g);
+            ScenarioTests.WatchAllPending(g);
+            var kinds = g.Sleep().Select(e => e.Kind).ToList();
+            Assert.That(kinds.IndexOf(DomainEventKind.AllowancePaid),
+                Is.GreaterThan(kinds.IndexOf(DomainEventKind.DayStarted))
+                    .And.LessThan(kinds.IndexOf(DomainEventKind.AutosaveRequested)));
+        }
+
         [Test]
         public void JsonRoundTripPreservesMoneyAndDay()
         {
-            var g = NewGame();
+            var g = GameTests.NewGame();
             while (g.State.day < 8) NextDay(g);
             var restored = new Game(JsonUtility.FromJson<GameState>(JsonUtility.ToJson(g.State)), GameTests.FixedBalance());
             Assert.That(restored.State.money, Is.EqualTo(100));

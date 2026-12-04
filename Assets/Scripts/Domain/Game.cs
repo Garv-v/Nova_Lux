@@ -37,7 +37,6 @@ namespace NovaLux.Domain
 
         // ---- 조회 ----
 
-        public Weekday Today => (Weekday)((State.day - 1) % 7); // 1일차 = 월요일
         public Slot CurrentSlot => (Slot)Math.Min(State.slotsUsed, DawnSlot); // SlotsLeft가 0이면 의미 없다.
         public int SlotsLeft => SlotCount - State.slotsUsed;
         public bool CanAct => !AffectionCutsceneWaiting && State.slotsUsed < SlotCount;
@@ -227,11 +226,7 @@ namespace NovaLux.Domain
             State.slotsUsed = 0;
             events.Add(new DomainEvent(DomainEventKind.DayStarted, value: State.day));
             // 2. 일요일 용돈
-            if (Today == Weekday.Sunday)
-            {
-                State.money += balance.weeklyAllowance;
-                events.Add(new DomainEvent(DomainEventKind.AllowancePaid, value: balance.weeklyAllowance));
-            }
+            PayAllowance(events);
             // 3. 표적 — M5
             // 4. 아저씨 SNS 게시 — M5. 타락도 컷신은 여주별로 가장 낮은 대기 구간 한 편을 푼다.
             for (var id = HeroineId.Childhood; id <= HeroineId.Fourth; id++)
