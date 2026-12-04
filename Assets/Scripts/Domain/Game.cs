@@ -37,6 +37,7 @@ namespace NovaLux.Domain
 
         // ---- 조회 ----
 
+        public Weekday Today => (Weekday)((State.day - 1) % 7); // 1일차 = 월요일
         public Slot CurrentSlot => (Slot)Math.Min(State.slotsUsed, DawnSlot); // SlotsLeft가 0이면 의미 없다.
         public int SlotsLeft => SlotCount - State.slotsUsed;
         public bool CanAct => !AffectionCutsceneWaiting && State.slotsUsed < SlotCount;
@@ -225,8 +226,14 @@ namespace NovaLux.Domain
             State.day++;
             State.slotsUsed = 0;
             events.Add(new DomainEvent(DomainEventKind.DayStarted, value: State.day));
-            // 2. 표적 — M5
-            // 3. 아저씨 SNS 게시 — M5. 타락도 컷신은 여주별로 가장 낮은 대기 구간 한 편을 푼다.
+            // 2. 일요일 용돈
+            if (Today == Weekday.Sunday)
+            {
+                State.money += balance.weeklyAllowance;
+                events.Add(new DomainEvent(DomainEventKind.AllowancePaid, value: balance.weeklyAllowance));
+            }
+            // 3. 표적 — M5
+            // 4. 아저씨 SNS 게시 — M5. 타락도 컷신은 여주별로 가장 낮은 대기 구간 한 편을 푼다.
             for (var id = HeroineId.Childhood; id <= HeroineId.Fourth; id++)
             {
                 var h = H(id);
@@ -237,10 +244,10 @@ namespace NovaLux.Domain
                 h.releasedCorruptionBand = band;
                 events.Add(new DomainEvent(DomainEventKind.CorruptionCutsceneReleased, id, band));
             }
-            // 4. 여주 SNS 징후 — M5
-            // 5. 호감도 컷신 자격
+            // 5. 여주 SNS 징후 — M5
+            // 6. 호감도 컷신 자격
             foreach (var h in State.heroines) JudgeEligibility(h);
-            // 6. 자동저장 — 실제 저장은 M4
+            // 7. 자동저장 — 실제 저장은 M4
             events.Add(new DomainEvent(DomainEventKind.AutosaveRequested, value: State.day));
         }
 

@@ -14,6 +14,7 @@ namespace NovaLux.Domain
         NtrConfirmed,
         DayEnded,                   // value = 일차
         DayStarted,                 // value = 일차
+        AllowancePaid,              // value = 지급액
         AutosaveRequested,          // value = 일차. 실제 저장은 M4
         EndingsReady
     }
