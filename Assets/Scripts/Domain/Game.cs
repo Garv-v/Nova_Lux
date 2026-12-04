@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace NovaLux.Domain
 {
     // 하루·칸 진행. 전제가 깨진 명령은 상태를 바꾸지 않고 InvalidOperationException을 던진다.
-    public class Game
+    public partial class Game
     {
         const int SlotCount = 4;
         const int DawnSlot = (int)Slot.Dawn;
