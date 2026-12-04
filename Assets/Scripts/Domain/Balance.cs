@@ -8,6 +8,19 @@ namespace NovaLux.Domain
         public int linkRatio = 3;
         public double lewdnessMultiplierAtMax = 2d; // 가정: 1 + lewdness / 100 선형 배율.
 
+        // 새 게임 시작값. 인덱스 = (int)HeroineId (기획서 4.1)
+        public int[] startAffection = { 10, 10, 10, 0 };
+        public int[] startCorruption = { 0, 0, 0, 40 };
+
+        public int talkAffection = 3;      // 가정
+        public int giftAffection = 5;      // 가정
+        public int promiseAffection = 7;   // 가정
+        public int neglectRise = 2;        // 가정: 기획서의 +2~3 중 고정값
+        public int overdueRise = 2;        // 가정
+        public int lewdnessDecay = 5;      // 가정
+        public int promiseOverdueDays = 3;
+        public int lastDay = 30;
+
         // 가정: 정확히 .5인 값은 양의 방향으로 반올림한다.
         public int Multiply(int raw, int lewdness)
         {
