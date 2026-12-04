@@ -11,7 +11,7 @@ namespace NovaLux.Tests
         const HeroineId Child = HeroineId.Childhood;
         const HeroineId Senior = HeroineId.Neighbor;
 
-        static void WatchAllPending(Game g)
+        internal static void WatchAllPending(Game g)
         {
             for (var id = HeroineId.Childhood; id <= HeroineId.Fourth; id++)
             {
