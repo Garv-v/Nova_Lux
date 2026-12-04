@@ -89,6 +89,7 @@ namespace NovaLux
         void AddLabel(string label)
         {
             var text = UiKit.NewLabel(transform, "EndingTitle", label, 54, TextAlignmentOptions.Center);
+            text.color = Color.white;
             UiKit.Place(text.rectTransform, new Vector2(0, 125), new Vector2(800, 100));
         }
 

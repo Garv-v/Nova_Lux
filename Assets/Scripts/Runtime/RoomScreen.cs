@@ -97,6 +97,9 @@ namespace NovaLux
                 for (var id = HeroineId.Childhood; id <= HeroineId.Fourth; id++)
                     AddHeroine(game, id);
 
+                if (!NeighborTimetable.IsPresent(game.CurrentSlot))
+                    AddAction("TalkUnavailable", "action.talk", 0, 85, false, null);
+
                 if (_talkChoice is HeroineId choice && game.CanTalk(choice))
                 {
                     AddAction("ConfirmTalk", "action.confirmTalk", -90, -150, true, () =>
@@ -214,6 +217,7 @@ namespace NovaLux
             var canvas = UiKit.NewScreenCanvas("DateTransition", null, 910);
             var date = UiKit.NewLabel(canvas.transform, "Date", DayHud.DateText(GameSession.Current.State.day),
                 64, TextAlignmentOptions.Center);
+            date.color = Color.white;
             UiKit.Place(date.rectTransform, Vector2.zero, new Vector2(800, 110));
             const float duration = 0.9f;
             for (var elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)

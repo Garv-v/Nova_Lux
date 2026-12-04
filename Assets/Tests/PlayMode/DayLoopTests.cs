@@ -4,6 +4,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace NovaLux.Tests
@@ -37,7 +38,7 @@ namespace NovaLux.Tests
                 yield return Click(FindButton("ConfirmTalk"));
             }
             Assert.AreEqual(3, UsedSlots());
-            Assert.IsNull(GameObject.Find("TalkChildhood"));
+            Assert.IsFalse(FindButton("TalkUnavailable").interactable);
 
             yield return Tap(Keyboard.upArrowKey);
             yield return WaitUntil(() => Object.FindFirstObjectByType<RoomScreen>() == null && !ScreenFade.Busy, 120, "방 퇴장");
@@ -54,6 +55,54 @@ namespace NovaLux.Tests
 
             Loc.Set(Language.Ja);
             Assert.AreEqual("2日目（火）", DateLabel());
+        }
+
+        [UnityTest]
+        public IEnumerator PauseAndFadeBlockRoomActionsAndSleep()
+        {
+            yield return LoadHallway();
+            yield return EnterRoom("neighbor");
+            yield return Click(FindButton("TalkChildhood"));
+            var talk = FindButton("ConfirmTalk");
+            yield return Tap(Keyboard.escapeKey);
+            Assert.IsTrue(PauseMenu.IsOpen);
+            DispatchPointerClick(talk);
+            Assert.AreEqual(0, UsedSlots());
+            yield return Tap(Keyboard.escapeKey);
+            Assert.IsFalse(PauseMenu.IsOpen);
+
+            ScreenFade.Run(null);
+            DispatchPointerClick(talk);
+            Assert.AreEqual(0, UsedSlots());
+            yield return WaitUntil(() => !ScreenFade.Busy, 120, "행동 테스트 페이드");
+
+            yield return Tap(Keyboard.upArrowKey);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<RoomScreen>() == null && !ScreenFade.Busy,
+                120, "방 퇴장");
+            yield return EnterRoom("mine");
+            yield return Click(FindButton("Bed"));
+            var sleep = FindButton("Sleep");
+            yield return Tap(Keyboard.escapeKey);
+            Assert.IsTrue(PauseMenu.IsOpen);
+            DispatchPointerClick(sleep);
+            Assert.IsFalse(ScreenFade.Busy);
+            yield return Tap(Keyboard.escapeKey);
+
+            var transitions = 0;
+            ScreenFade.Run(() => transitions++);
+            DispatchPointerClick(sleep);
+            yield return Tap(Keyboard.escapeKey);
+            Assert.IsFalse(PauseMenu.IsOpen);
+            yield return WaitUntil(() => !ScreenFade.Busy, 120, "수면 테스트 페이드");
+            Assert.AreEqual(1, transitions);
+            Assert.AreEqual(0, UsedSlots());
+            StringAssert.StartsWith("1", DateLabel());
+        }
+
+        static void DispatchPointerClick(Button button)
+        {
+            var data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(button.gameObject, data, ExecuteEvents.pointerClickHandler);
         }
 
         IEnumerator EnterRoom(string id)

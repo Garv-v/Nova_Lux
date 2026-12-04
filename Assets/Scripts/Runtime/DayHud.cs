@@ -30,6 +30,7 @@ namespace NovaLux
         {
             var date = UiKit.NewLabel(transform, "Date", "", UiTheme.Current.fontSize, TextAlignmentOptions.Left);
             UiKit.Place(date.rectTransform, new Vector2(-690, 466), new Vector2(420, 60));
+            date.color = Color.white;
             _date = date.GetComponent<LocText>();
             _date.Args = () => DateArgs(GameSession.Current?.State.day ?? 1);
             _date.Key = "hud.date";
@@ -43,6 +44,7 @@ namespace NovaLux
 
             var message = UiKit.NewLabel(transform, "MustSleep", "", UiTheme.Current.fontSize, TextAlignmentOptions.Left);
             UiKit.Place(message.rectTransform, new Vector2(-690, 350), new Vector2(420, 60));
+            message.color = Color.white;
             message.GetComponent<LocText>().Key = "hud.mustSleep";
             _mustSleep = message.gameObject;
         }
