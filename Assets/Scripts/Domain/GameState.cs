@@ -14,6 +14,7 @@ namespace NovaLux.Domain
         public int day = 1;
         public int slotsUsed;
         public int money;
+        public int[] inventory;          // 아이템별 수량. 인덱스 = (int)ItemId
         public HeroineState[] heroines; // 인덱스 = (int)HeroineId
         public bool sizeMaxReached;     // M7: 크기 5단계 도달
     }
