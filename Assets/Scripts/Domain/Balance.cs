@@ -20,6 +20,7 @@ namespace NovaLux.Domain
         public int lewdnessDecay = 5;      // 가정
         public int promiseOverdueDays = 3;
         public int lastDay = 30;
+        public int weeklyAllowance = 100; // 가정: 용돈 금액은 미확정
 
         // 가정: 정확히 .5인 값은 양의 방향으로 반올림한다.
         public int Multiply(int raw, int lewdness)

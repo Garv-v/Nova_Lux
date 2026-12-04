@@ -15,10 +15,11 @@ namespace NovaLux.Tests
         internal static Balance FixedBalance() => new Balance
         {
             talkAffection = 3, giftAffection = 5, promiseAffection = 7,
-            neglectRise = 2, overdueRise = 3, promiseOverdueDays = 3, lewdnessDecay = 5, lastDay = 30
+            neglectRise = 2, overdueRise = 3, promiseOverdueDays = 3, lewdnessDecay = 5, lastDay = 30,
+            weeklyAllowance = 100
         };
 
-        static Game NewGame(Balance b = null)
+        internal static Game NewGame(Balance b = null)
         {
             b = b ?? FixedBalance();
             return new Game(Game.NewGame(b), b);
