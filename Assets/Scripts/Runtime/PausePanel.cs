@@ -31,7 +31,11 @@ namespace NovaLux
             _settings = AddButton(3, "Settings", "pause.settings");
             _settings.onClick.AddListener(OpenSettings);
             var title = AddButton(4, "Title", "pause.title");
-            title.onClick.AddListener(() => SceneManager.LoadScene(SceneNames.Title));
+            title.onClick.AddListener(() =>
+            {
+                GameSession.Clear();
+                SceneManager.LoadScene(SceneNames.Title);
+            });
 
             LinkNavigation(new List<PillButton> { _resume, _settings, title });
         }

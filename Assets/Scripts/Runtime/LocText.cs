@@ -10,6 +10,17 @@ namespace NovaLux
     {
         TMP_Text _text;
         string _key;
+        System.Func<object[]> _args;
+
+        public System.Func<object[]> Args
+        {
+            get => _args;
+            set
+            {
+                _args = value;
+                Refresh();
+            }
+        }
 
         public string Key
         {
@@ -31,10 +42,14 @@ namespace NovaLux
 
         void OnDisable() => Loc.Changed -= Refresh;
 
-        void Refresh()
+        public void Refresh()
         {
             if (_text == null) _text = GetComponent<TMP_Text>();
-            if (_key != null) _text.text = Loc.Get(_key);
+            if (_key != null)
+            {
+                var format = Loc.Get(_key);
+                _text.text = _args == null ? format : string.Format(format, _args());
+            }
             var font = UiTheme.Current.Font;
             if (font != null) _text.font = font;
         }

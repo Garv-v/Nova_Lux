@@ -76,7 +76,7 @@ namespace NovaLux.Tests
         }
 
         [UnityTest]
-        public IEnumerator Enter_FadesThenOpensRoomWithInteractSlot()
+        public IEnumerator Enter_FadesThenOpensRoomWithActions()
         {
             yield return LoadHallway();
             PlaceAt(DoorById("mine").X);
@@ -95,10 +95,8 @@ namespace NovaLux.Tests
             Assert.AreEqual(Loc.Get("room.mine"), Room.transform.Find("Title").GetComponent<TMP_Text>().text);
             Assert.AreEqual(0f, ScreenFade.Alpha, 1e-4f);
 
-            var slot = Room.transform.Find("InteractSlot");
-            Assert.IsNotNull(slot);
-            Assert.IsFalse(slot.GetComponent<Graphic>().raycastTarget);
-            Assert.IsNull(slot.GetComponent<Selectable>());
+            Assert.IsNotNull(Room.transform.Find("Actions/Bed"));
+            Assert.IsFalse(FindButton("Rest").interactable);
         }
 
         [UnityTest]

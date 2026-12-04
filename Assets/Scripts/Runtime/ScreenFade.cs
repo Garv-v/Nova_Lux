@@ -18,11 +18,11 @@ namespace NovaLux
         public static bool Busy => _instance != null && _instance._busy;
         public static float Alpha => _instance != null ? _instance._veil.color.a : 0f;
 
-        public static void Run(Action atBlack)
+        public static void Run(Action atBlack, Func<IEnumerator> hold = null)
         {
             if (Busy) return;
             if (_instance == null) _instance = Create();
-            _instance.StartCoroutine(_instance.Play(atBlack));
+            _instance.StartCoroutine(_instance.Play(atBlack, hold));
         }
 
         static ScreenFade Create()
@@ -37,13 +37,14 @@ namespace NovaLux
             return fade;
         }
 
-        IEnumerator Play(Action atBlack)
+        IEnumerator Play(Action atBlack, Func<IEnumerator> hold)
         {
             _busy = true;
             _veil.raycastTarget = true;
             yield return Ramp(0f, 1f);
             try { atBlack?.Invoke(); }
             catch (Exception e) { Debug.LogException(e); }
+            if (hold != null) yield return hold();
             yield return Ramp(1f, 0f);
             _veil.raycastTarget = false;
             _busy = false;

@@ -40,6 +40,16 @@ namespace NovaLux
             ["pause.settings"] = new[] { "환경설정", "設定" },
             ["pause.title"] = new[] { "타이틀로", "タイトルへ" },
 
+            ["hud.date"] = new[] { "{0}일차 ({1})", "{0}日目（{1}）" },
+            ["hud.weekday.0"] = new[] { "월", "月" },
+            ["hud.weekday.1"] = new[] { "화", "火" },
+            ["hud.weekday.2"] = new[] { "수", "水" },
+            ["hud.weekday.3"] = new[] { "목", "木" },
+            ["hud.weekday.4"] = new[] { "금", "金" },
+            ["hud.weekday.5"] = new[] { "토", "土" },
+            ["hud.weekday.6"] = new[] { "일", "日" },
+            ["hud.mustSleep"] = new[] { "이제 자야 한다", "そろそろ寝よう" },
+
             ["hallway.enter"] = new[] { "입장", "入る" },
             ["room.mine"] = new[] { "내 방", "自分の部屋" },
             ["room.neighbor"] = new[] { "옆집", "隣の部屋" },

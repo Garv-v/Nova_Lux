@@ -50,22 +50,24 @@ namespace NovaLux
         {
             // 페이드 중에 문 앞을 벗어나지 않게 입력 시점에 걷기를 끈다.
             _walker.enabled = false;
-            ScreenFade.Run(() => _room = RoomScreen.Open(door, Exit));
+            ScreenFade.Run(() => _room = RoomScreen.Open(door, Exit, CloseRoom));
         }
 
         void Exit()
         {
             if (ScreenFade.Busy) return;
-            ScreenFade.Run(() =>
-            {
-                var door = _room.Door;
-                Destroy(_room.gameObject);
-                _room = null;
-                var p = transform.position;
-                p.x = door.X;
-                transform.position = p;
-                _walker.enabled = true;
-            });
+            ScreenFade.Run(CloseRoom);
+        }
+
+        void CloseRoom()
+        {
+            var door = _room.Door;
+            Destroy(_room.gameObject);
+            _room = null;
+            var p = transform.position;
+            p.x = door.X;
+            transform.position = p;
+            _walker.enabled = true;
         }
     }
 }
