@@ -1,0 +1,7 @@
+{
+    "name": "NovaLux.Domain",
+    "rootNamespace": "NovaLux.Domain",
+    "references": [],
+    "noEngineReferences": true,
+    "autoReferenced": true
+}

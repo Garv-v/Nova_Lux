@@ -2,6 +2,7 @@
     "name": "NovaLux.Runtime",
     "rootNamespace": "NovaLux",
     "references": [
+        "NovaLux.Domain",
         "Unity.InputSystem",
         "UnityEngine.UI",
         "Unity.TextMeshPro"
