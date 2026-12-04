@@ -17,7 +17,8 @@ namespace NovaLux.Domain
             if (state == null) throw new ArgumentNullException(nameof(state));
             if (balance == null) throw new ArgumentNullException(nameof(balance));
             if (state.version != 1 || state.heroines == null || state.heroines.Length != 4
-                || Array.IndexOf(state.heroines, null) >= 0)
+                || Array.IndexOf(state.heroines, null) >= 0
+                || state.inventory == null || state.inventory.Length != ItemCount)
                 throw new ArgumentException("읽을 수 없는 GameState", nameof(state));
             State = state;
             this.balance = balance;
@@ -25,7 +26,7 @@ namespace NovaLux.Domain
 
         public static GameState NewGame(Balance balance)
         {
-            var state = new GameState { heroines = new HeroineState[4] };
+            var state = new GameState { heroines = new HeroineState[4], inventory = new int[ItemCount] };
             for (int i = 0; i < state.heroines.Length; i++)
             {
                 var h = new HeroineState { affection = balance.startAffection[i], corruption = balance.startCorruption[i] };
@@ -84,7 +85,7 @@ namespace NovaLux.Domain
             return Meet(id, balance.promiseAffection);
         }
 
-        // 가정: 새벽 행동(방어, H, 비밀상점)이 생기기 전의 임시 행동.
+        // 가정: 새벽 행동(방어, H)이 생기기 전의 임시 행동.
         public IReadOnlyList<DomainEvent> Rest()
         {
             Require(CanRest);
